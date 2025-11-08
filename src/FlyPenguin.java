@@ -1,6 +1,7 @@
 import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
+import java.util.Objects;
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
@@ -24,7 +25,7 @@ public class FlyPenguin extends JPanel implements ActionListener, KeyListener {
     //시작 화면 추가(2차과제)
     boolean isStartScreen = true;
 
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) {
         // 창 크기 변수
         int boardWidth = 320;
         int boardHeight = 640;
@@ -111,23 +112,20 @@ public class FlyPenguin extends JPanel implements ActionListener, KeyListener {
         addKeyListener(this); // 키 누르고 떼는거 감지, this = 현재 객체
 
         //이미지 가져오기
-        startbackgroundImg = new ImageIcon(getClass().getResource("./startBg.png")).getImage();
-        backgroundImg = new ImageIcon(getClass().getResource("./Bg.png")).getImage();
-        birdImg = new ImageIcon(getClass().getResource("./penguin.png")).getImage();
-        topPipeImg = new ImageIcon(getClass().getResource("./toppipe.png")).getImage();
-        bottomPipeImg = new ImageIcon(getClass().getResource("./bottompipe.png")).getImage();
+        startbackgroundImg = new ImageIcon(Objects.requireNonNull(getClass().getResource("./startBg.png"))).getImage();
+        backgroundImg = new ImageIcon(Objects.requireNonNull(getClass().getResource("./Bg.png"))).getImage();
+        birdImg = new ImageIcon(Objects.requireNonNull(getClass().getResource("./penguin.png"))).getImage();
+        topPipeImg = new ImageIcon(Objects.requireNonNull(getClass().getResource("./toppipe.png"))).getImage();
+        bottomPipeImg = new ImageIcon(Objects.requireNonNull(getClass().getResource("./bottompipe.png"))).getImage();
 
         bird = new Bird(birdImg); // 새 객체 초기화 하기
-        pipes = new ArrayList<Pipe>(); // 파이프 리스트 초기화 하기
+        pipes = new ArrayList<>(); // 파이프 리스트 초기화 하기
 
         //파이프를 생성해주는 타이머
         // daley : 1.5초 마다 실행되는 타이머를 만들기
-        placePipeTimer = new Timer(pipeDelay, new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                // Code to be executed
-                placePipes(); // 새로운 파이프를 화면에 배치하는 매소드
-            }
+        placePipeTimer = new Timer(pipeDelay, _ -> {
+            // Code to be executed
+            placePipes(); // 새로운 파이프를 화면에 배치하는 매소드
         });
         placePipeTimer.start(); // 타이머 실행, 1.5초 마다 actionPerformed 실행
 
@@ -140,7 +138,7 @@ public class FlyPenguin extends JPanel implements ActionListener, KeyListener {
         // 처음으로 버튼 만듦
         GotoFirstButton = new JButton("처음으로");
 
-        GotoFirstButton.addActionListener(e -> GotoFirst());
+        GotoFirstButton.addActionListener(_ -> GotoFirst());
         GotoFirstButton.setBounds((boardWidth - 120) / 2, boardHeight / 2 + 40, 120, 30);
         setLayout(null);
         GotoFirstButton.setVisible(false);
@@ -149,17 +147,17 @@ public class FlyPenguin extends JPanel implements ActionListener, KeyListener {
         // 음악 파일 로드하기
         try {
             // 배경음악 로드
-            AudioInputStream backgroundAudio = AudioSystem.getAudioInputStream(getClass().getResource("/BGM.wav"));
+            AudioInputStream backgroundAudio = AudioSystem.getAudioInputStream(Objects.requireNonNull(getClass().getResource("/BGM.wav")));
             backgroundMusicClip = AudioSystem.getClip();
             backgroundMusicClip.open(backgroundAudio);
 
             // 점프 효과음 로드
-            AudioInputStream jumpAudio = AudioSystem.getAudioInputStream(getClass().getResource("/cartoonJump.wav"));
+            AudioInputStream jumpAudio = AudioSystem.getAudioInputStream(Objects.requireNonNull(getClass().getResource("/cartoonJump.wav")));
             jumpSoundClip = AudioSystem.getClip();
             jumpSoundClip.open(jumpAudio);
 
             //게임오버음악 로드
-            AudioInputStream gameoverAudio = AudioSystem.getAudioInputStream(getClass().getResource("/gameover.wav"));
+            AudioInputStream gameoverAudio = AudioSystem.getAudioInputStream(Objects.requireNonNull(getClass().getResource("/gameover.wav")));
             gameoverMusicClip = AudioSystem.getClip();
             gameoverMusicClip.open(gameoverAudio);
 
@@ -187,11 +185,8 @@ public class FlyPenguin extends JPanel implements ActionListener, KeyListener {
     // 새로운 파이프 타이머
     void restartPipeTimer(int newDelay) {
         placePipeTimer.stop(); // 기존 타이머 중지
-        placePipeTimer = new Timer(newDelay, new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                placePipes(); // 새로운 파이프를 생성
-            }
+        placePipeTimer = new Timer(newDelay, _ -> {
+            placePipes(); // 새로운 파이프를 생성
         });
         placePipeTimer.start(); // 새 타이머 시작
     }
@@ -201,7 +196,7 @@ public class FlyPenguin extends JPanel implements ActionListener, KeyListener {
         //(0-1) * pipeHeight/2. 랜덤이 0이면 파이프 높이 최소, 1이면 최대
         // 0 -> -128 (pipeHeight/4) 0일때 128 올라감
         // 1 -> -128 - 256 (pipeHeight/4 - pipeHeight/2) = -3/4 pipeHeight 1일때 384 올라감
-        int randomPipeY = (int) (pipeY - pipeHeight/4 - Math.random()*(pipeHeight/2));
+        int randomPipeY = (int) (pipeY - (double) pipeHeight /4 - Math.random()*((double) pipeHeight /2));
         // randomPipeY : 기본Y위치(0) - 파이프 높이 1/4 만큼 올림 - 0~1 * 파이프 높이 절반 = 0~256 사이만큼 파이프 높이 가능
         int openingSpace = boardHeight/4;
 
@@ -274,8 +269,7 @@ public class FlyPenguin extends JPanel implements ActionListener, KeyListener {
         g.drawImage(birdImg, bird.x, bird.y, bird.width, bird.height, null);
 
         //파이프
-        for (int i = 0; i < pipes.size(); i++) {
-            Pipe pipe = pipes.get(i);
+        for (Pipe pipe : pipes) {
             g.drawImage(pipe.img, pipe.x, pipe.y, pipe.width, pipe.height, null);
         }
 
@@ -294,7 +288,7 @@ public class FlyPenguin extends JPanel implements ActionListener, KeyListener {
             int gameoverX = (boardWidth - fontMetrics.stringWidth(gameoverText)) / 2;
             g.drawString(gameoverText, gameoverX, 210);
 
-            String scoreText = "Score: " + String.valueOf((int) score);
+            String scoreText = "Score: " + (int) score;
             int scoreX = (boardWidth - fontMetrics.stringWidth(scoreText)) / 2;
             g.drawString(scoreText, scoreX, 250);
 
@@ -303,7 +297,7 @@ public class FlyPenguin extends JPanel implements ActionListener, KeyListener {
             g.drawString(timeText, timeX, 290);
         }
         else {
-            g.drawString("Score: " + String.valueOf((int) score), 10, 35); // 우상단에 두고싶으면 x=140으로 변경하면됨
+            g.drawString("Score: " + (int) score, 10, 35); // 우상단에 두고싶으면 x=140으로 변경하면됨
             g.drawString("Time: " + timeDisplay, 10, 75);
         }
 
@@ -317,8 +311,7 @@ public class FlyPenguin extends JPanel implements ActionListener, KeyListener {
         bird.y = Math.max(bird.y, 0); //새에 중력 적용 + 창 위쪽 까지로 제한
 
         //pipes
-        for (int i = 0; i < pipes.size(); i++) {
-            Pipe pipe = pipes.get(i);
+        for (Pipe pipe : pipes) {
             pipe.x += velocityX;
 
             if (!pipe.passed && bird.x > pipe.x + pipe.width) {
@@ -426,13 +419,9 @@ public class FlyPenguin extends JPanel implements ActionListener, KeyListener {
 
                 placePipeTimer.start();
                 gameLoop.start();
-                return;
             }
 
             // 게임 오버되면 스페이스바 멈춤
-            if (gameOver) {
-                return;
-            }
         }
     }
 
